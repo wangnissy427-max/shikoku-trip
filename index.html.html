@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四國・瀨戶內 七天六夜</title>
+<meta name="claude:search" content="七天六夜的日本四國旅遊行程網站，包含出發倒數、航班卡片、按日期切換的每日時間軸、住宿資訊，以及可打勾的待辦、出發前與行李清單。日系繪本風格，和紙白底配珊瑚粉、山吹黃、水色、若竹綠，搭配會輕輕動的手繪 SVG 插圖。又稱旅遊手帳、行程表、旅行計畫網頁。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFCF6; --ink:#3E3A39; --coral:#F2A497; --yellow:#F6D27A; --blue:#A8D3E6; --green:#B9DAA5;
+  --coral-l:#FBE1DA; --yellow-l:#FCF0CC; --blue-l:#E1F0F6; --green-l:#E5F1DD;
+  --line:3px solid var(--ink); --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;padding-top:60px}
+a{color:var(--ink)}
+button{font-family:inherit;color:inherit}
+
+/* top nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--paper);border-bottom:var(--line);height:60px;display:flex;align-items:center}
+.nav ul{list-style:none;display:flex;gap:8px;overflow-x:auto;padding:0 12px;scrollbar-width:none;width:100%}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a{display:block;white-space:nowrap;text-decoration:none;padding:6px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;background:#fff}
+.nav a.on{background:var(--yellow)}
+
+main{max-width:640px;margin:0 auto;padding:0 16px 60px}
+section{scroll-margin-top:72px;padding-top:28px}
+h2{font-size:22px;font-weight:400;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+h2 .dot{width:16px;height:16px;border-radius:50%;border:var(--line);flex:none}
+.card{background:#fff;border:var(--line);border-radius:var(--r);box-shadow:4px 4px 0 var(--ink);padding:16px}
+
+/* hero */
+.hero{text-align:center;padding-top:16px}
+.hero svg{width:100%;height:auto;display:block;border:var(--line);border-radius:28px;background:#fff}
+.hero h1{font-size:28px;font-weight:400;margin-top:16px;letter-spacing:1px}
+.hero .sub{font-size:15px}
+.count{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.count div{background:#fff;border:var(--line);border-radius:18px;min-width:70px;padding:8px 6px;box-shadow:3px 3px 0 var(--ink)}
+.count b{display:block;font-size:28px;font-weight:400;line-height:1.1}
+.count small{font-size:13px}
+.count div:nth-child(1){background:var(--coral-l)}
+.count div:nth-child(2){background:var(--yellow-l)}
+.count div:nth-child(3){background:var(--blue-l)}
+.count-msg{margin-top:10px;font-size:15px}
+
+/* flights */
+.flights{display:grid;gap:14px}
+.flight{display:flex;flex-direction:column;gap:10px}
+.flight .lab{display:inline-block;padding:2px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:14px;align-self:flex-start}
+.route{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.route .pt{text-align:center;min-width:72px}
+.route .pt b{font-size:24px;font-weight:400;display:block;line-height:1.2}
+.route .pt small{font-size:13px}
+.route .mid{flex:1;text-align:center;font-size:13px}
+.route .mid svg{width:100%;max-width:130px;height:34px}
+.flight .info{font-size:14px;border-top:2px dashed var(--ink);padding-top:8px}
+
+/* day tabs */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;scrollbar-width:none;margin:0 -4px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:var(--line);border-radius:18px;background:#fff;padding:6px 10px;text-align:center;min-width:64px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .15s}
+.tab b{display:block;font-size:18px;font-weight:400;line-height:1.2}
+.tab small{font-size:12px}
+.tab.on{background:var(--yellow);transform:translateY(-3px)}
+.dayhead{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.dayhead svg{width:120px;height:78px;flex:none;border:var(--line);border-radius:18px;background:#fff}
+.dayhead h3{font-size:20px;font-weight:400;line-height:1.3}
+.dayhead p{font-size:14px}
+.bounce{animation:bounce .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bounce{0%{transform:translateY(14px) scale(.97);opacity:0}60%{transform:translateY(-6px) scale(1.01);opacity:1}100%{transform:none}}
+
+/* timeline */
+.tl{list-style:none;position:relative;margin-top:14px;padding-left:26px}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;border-left:3px dashed var(--ink)}
+.tl li{position:relative;margin-bottom:14px}
+.tl li::before{content:"";position:absolute;left:-26px;top:14px;width:16px;height:16px;border-radius:50%;background:#fff;border:var(--line)}
+.tl li.must::before{background:var(--coral)}
+.item{background:#fff;border:var(--line);border-radius:18px;padding:10px 12px}
+.item .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:2px}
+.time{font-size:14px}
+.tag{font-size:12px;border:2px solid var(--ink);border-radius:999px;padding:0 8px;line-height:20px}
+.must-badge{font-size:12px;background:var(--coral);border:2px solid var(--ink);border-radius:999px;padding:0 8px;line-height:20px}
+.item h4{font-size:17px;font-weight:400}
+.item .s{font-size:14px}
+.item .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px}
+.item .meta span{background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:0 8px}
+.item .note{font-size:14px;margin-top:6px}
+.item .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.item .links a{font-size:13px;text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:1px 10px;background:var(--blue-l)}
+.item .links a.map{background:var(--green-l)}
+
+/* checklists */
+.list{list-style:none}
+.list li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:2px dashed #e4dccd}
+.list li:last-child{border-bottom:none}
+.list label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;font-size:16px}
+.list input{appearance:none;-webkit-appearance:none;width:24px;height:24px;flex:none;border:var(--line);border-radius:8px;background:#fff;display:grid;place-content:center;cursor:pointer}
+.list input:checked{background:var(--green)}
+.list input:checked::after{content:"";width:6px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.list input:checked + span{text-decoration:line-through;opacity:.55}
+.list .del{border:none;background:none;font-size:20px;cursor:pointer;padding:0 6px;line-height:1}
+.grp{font-size:15px;margin:12px 0 2px;display:inline-block;padding:1px 12px;border:2.5px solid var(--ink);border-radius:999px}
+.grp:first-child{margin-top:0}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1;min-width:0;font-family:inherit;font-size:16px;border:var(--line);border-radius:14px;padding:8px 12px;background:var(--paper);color:var(--ink)}
+.add button{border:var(--line);border-radius:14px;background:var(--yellow);padding:0 16px;font-size:16px;cursor:pointer}
+.progress{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14px}
+.bar{flex:1;height:14px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+
+/* stay */
+.stays{display:grid;gap:14px}
+.stay{display:flex;gap:12px;align-items:flex-start}
+.stay .nights{flex:none;width:62px;height:62px;border:var(--line);border-radius:18px;display:grid;place-content:center;text-align:center;line-height:1.1}
+.stay .nights b{font-size:24px;font-weight:400}
+.stay .nights small{font-size:12px}
+.stay h4{font-size:17px;font-weight:400}
+.stay p{font-size:14px}
+.stay a{display:inline-block;margin-top:6px;font-size:13px;text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:1px 10px;background:var(--green-l)}
+
+footer{text-align:center;font-size:13px;padding:20px 0 0}
+
+/* svg animation */
+.ink{stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bob{animation:bob 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.drift{animation:drift 9s ease-in-out infinite alternate}
+.drift2{animation:drift 12s ease-in-out infinite alternate-reverse}
+.spin{animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:center}
+.fly{animation:fly 7s ease-in-out infinite alternate}
+.steam{animation:steam 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+.steam.d2{animation-delay:.8s}.steam.d3{animation-delay:1.6s}
+.sway{animation:sway 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top}
+.wave{animation:wave 4s ease-in-out infinite alternate}
+.gond{animation:gond 6s ease-in-out infinite alternate}
+.beat{animation:beat 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}
+@keyframes drift{from{transform:translateX(-10px)}to{transform:translateX(12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fly{from{transform:translate(-14px,4px)}to{transform:translate(14px,-4px)}}
+@keyframes steam{0%{transform:translateY(4px) scaleY(.8);opacity:0}40%{opacity:1}100%{transform:translateY(-8px) scaleY(1.1);opacity:0}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes wave{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+@keyframes gond{from{transform:translate(0,0)}to{transform:translate(34px,-22px)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media (min-width:600px){
+  .flights{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="主選單">
+  <ul>
+    <li><a href="#home">首頁</a></li>
+    <li><a href="#flight">航班</a></li>
+    <li><a href="#days">每日行程</a></li>
+    <li><a href="#todo">待辦</a></li>
+    <li><a href="#stay">住宿</a></li>
+    <li><a href="#prep">出發前</a></li>
+    <li><a href="#pack">行李</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- 首頁 -->
+<section id="home" class="hero">
+  <svg viewBox="0 0 360 230" role="img" aria-label="瀨戶內海插圖：小島、渡輪、琴電與飛機">
+    <!-- sun -->
+    <g class="spin">
+      <g class="ink" fill="none">
+        <line x1="296" y1="18" x2="296" y2="28"/><line x1="296" y1="82" x2="296" y2="92"/>
+        <line x1="259" y1="55" x2="269" y2="55"/><line x1="323" y1="55" x2="333" y2="55"/>
+        <line x1="270" y1="29" x2="277" y2="36"/><line x1="315" y1="74" x2="322" y2="81"/>
+        <line x1="322" y1="29" x2="315" y2="36"/><line x1="277" y1="74" x2="270" y2="81"/>
+      </g>
+    </g>
+    <circle cx="296" cy="55" r="20" fill="#F6D27A" class="ink"/>
+    <!-- clouds -->
+    <g class="drift"><path d="M40 60 q0-14 14-14 q6-12 20-8 q12-6 20 6 q12 0 12 12 z" fill="#fff" class="ink"/></g>
+    <g class="drift2"><path d="M170 40 q0-10 10-10 q5-9 15-6 q9-4 14 5 q9 0 9 11 z" fill="#fff" class="ink"/></g>
+    <!-- plane -->
+    <g class="fly">
+      <path d="M120 92 q20 -6 50 -12" fill="none" class="ink" stroke-dasharray="4 7"/>
+      <g transform="translate(172 74) rotate(-12)">
+        <path d="M0 6 h34 q8 0 8 4 q0 4 -8 4 h-34 l-6 -8 z" fill="#fff" class="ink"/>
+        <path d="M14 6 l-6 -10 h6 l10 10 z" fill="#F2A497" class="ink"/>
+        <path d="M16 14 l-4 9 h6 l8 -9 z" fill="#F2A497" class="ink"/>
+        <circle cx="30" cy="9.5" r="1.5" fill="#3E3A39"/>
+      </g>
+    </g>
+    <!-- islands -->
+    <path d="M10 160 q30 -50 70 -40 q20 -20 50 0 q20 10 30 40 z" fill="#B9DAA5" class="ink"/>
+    <path d="M230 160 q20 -36 52 -30 q24 -14 46 6 q14 10 22 24 z" fill="#B9DAA5" class="ink"/>
+    <!-- olive tree on island -->
+    <line x1="70" y1="126" x2="70" y2="112" class="ink"/>
+    <circle cx="70" cy="104" r="10" fill="#fff" class="ink"/>
+    <circle cx="66" cy="102" r="2" fill="#3E3A39"/><circle cx="74" cy="107" r="2" fill="#3E3A39"/>
+    <!-- torii -->
+    <g transform="translate(276 120)">
+      <line x1="4" y1="6" x2="4" y2="26" class="ink"/><line x1="22" y1="6" x2="22" y2="26" class="ink"/>
+      <path d="M-2 4 q14 -5 30 0" fill="none" class="ink" stroke="#F2A497"/>
+      <path d="M-2 4 q14 -5 30 0 M1 11 h24" fill="none" class="ink"/>
+    </g>
+    <!-- sea -->
+    <rect x="0" y="158" width="360" height="72" fill="#A8D3E6"/>
+    <path d="M0 158 H360" class="ink"/>
+    <g class="wave" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">
+      <path d="M30 190 q8 -6 16 0 q8 6 16 0"/><path d="M250 205 q8 -6 16 0 q8 6 16 0"/>
+      <path d="M290 178 q6 -5 12 0 q6 5 12 0"/>
+    </g>
+    <!-- ferry -->
+    <g class="bob">
+      <path d="M126 186 h22 v-12 h40 v12 h20" fill="none"/>
+      <rect x="148" y="160" width="44" height="18" rx="5" fill="#fff" class="ink"/>
+      <circle cx="160" cy="169" r="3" fill="#A8D3E6" class="ink" stroke-width="2"/>
+      <circle cx="172" cy="169" r="3" fill="#A8D3E6" class="ink" stroke-width="2"/>
+      <circle cx="184" cy="169" r="3" fill="#A8D3E6" class="ink" stroke-width="2"/>
+      <rect x="164" y="148" width="10" height="12" rx="2" fill="#F6D27A" class="ink"/>
+      <path d="M124 178 h96 l-12 18 h-74 z" fill="#F2A497" class="ink"/>
+    </g>
+    <!-- train on shore -->
+    <path d="M0 222 H360" class="ink" stroke-dasharray="10 8" opacity=".0"/>
+  </svg>
+  <h1>四國・瀨戶內 七天六夜</h1>
+  <p class="sub">高松 → 倉敷 → 小豆島 → 松山 → 高知<br>2027/1/22（五）– 1/28（四）</p>
+  <div class="count" id="count" aria-live="polite">
+    <div><b id="cd-d">--</b><small>天</small></div>
+    <div><b id="cd-h">--</b><small>小時</small></div>
+    <div><b id="cd-m">--</b><small>分鐘</small></div>
+  </div>
+  <p class="count-msg" id="count-msg">距離出發還有</p>
+</section>
+
+<!-- 航班 -->
+<section id="flight">
+  <h2><span class="dot" style="background:var(--coral)"></span>航班</h2>
+  <div class="flights">
+    <div class="card flight" style="background:#fff">
+      <span class="lab" style="background:var(--coral-l)">去程｜1/22（五）</span>
+      <div class="route">
+        <div class="pt"><b>07:00</b><small>桃園 T2</small></div>
+        <div class="mid">
+          <svg viewBox="0 0 130 34" aria-hidden="true"><path d="M6 24 q58 -26 118 0" fill="none" class="ink" stroke-dasharray="4 6"/><g transform="translate(56 2)"><path d="M0 6 h16 q4 0 4 2 q0 2 -4 2 h-16 l-3 -4 z" fill="#F2A497" class="ink" stroke-width="2.5"/></g></svg>
+          華航
+        </div>
+        <div class="pt"><b>10:20</b><small>高松機場</small></div>
+      </div>
+      <p class="info">抵達後搭機場巴士約 1 小時到高松車站（可刷 IC 卡）</p>
+    </div>
+    <div class="card flight">
+      <span class="lab" style="background:var(--blue-l)">回程｜1/28（四）・邱</span>
+      <div class="route">
+        <div class="pt"><b>18:55</b><small>高松機場</small></div>
+        <div class="mid">
+          <svg viewBox="0 0 130 34" aria-hidden="true"><path d="M6 24 q58 -26 118 0" fill="none" class="ink" stroke-dasharray="4 6"/><g transform="translate(56 2)"><path d="M0 6 h16 q4 0 4 2 q0 2 -4 2 h-16 l-3 -4 z" fill="#A8D3E6" class="ink" stroke-width="2.5"/></g></svg>
+          回家
+        </div>
+        <div class="pt"><b>21:05</b><small>桃園</small></div>
+      </div>
+      <p class="info">搭 15:27 的機場巴士到高松機場。王：從高松車站搭車到岡山車站。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 每日行程 -->
+<section id="days">
+  <h2><span class="dot" style="background:var(--yellow)"></span>每日行程</h2>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="day"></div>
+</section>
+
+<!-- 待辦 -->
+<section id="todo">
+  <h2><span class="dot" style="background:var(--green)"></span>待辦清單</h2>
+  <div class="card" data-list="todo"></div>
+</section>
+
+<!-- 住宿 -->
+<section id="stay">
+  <h2><span class="dot" style="background:var(--blue)"></span>住宿資訊</h2>
+  <div class="stays" id="stays"></div>
+</section>
+
+<!-- 出發前 -->
+<section id="prep">
+  <h2><span class="dot" style="background:var(--coral)"></span>出發前清單</h2>
+  <div class="card" data-list="prep"></div>
+</section>
+
+<!-- 行李 -->
+<section id="pack">
+  <h2><span class="dot" style="background:var(--yellow)"></span>行李清單</h2>
+  <div class="card" data-list="pack"></div>
+</section>
+
+<footer>一路順風・いってらっしゃい！</footer>
+</main>
+
+<script>
+/* ========= 資料（要改內容改這裡就好） ========= */
+const DEPART = new Date('2027-01-22T07:00:00+08:00');
+const RETURN = new Date('2027-01-28T21:05:00+08:00');
+
+const TAGS = {
+  plane:{t:'飛機', c:'#F2A497'}, train:{t:'電車', c:'#B9DAA5'}, bus:{t:'巴士', c:'#F6D27A'},
+  boat:{t:'船', c:'#A8D3E6'}, car:{t:'租車', c:'#FBE1DA'}, walk:{t:'步行', c:'#FFFFFF'}, food:{t:'吃飯', c:'#FCF0CC'}
+};
+const L = {
+  mitsui:'https://mitsui-shopping-park.com/mop/file/filter/kurashiki/floor/image/00007_fo.pdf',
+  ship:'https://shikoku-guide.com/tw/information/takamatsutonosho/',
+  orix:'https://car.orix.co.jp/tw/shops/?md=view&shops_pk=656',
+  angel:'https://www.shikokuferry.com/angel',
+  shimonada:'https://reurl.cc/mzbKDj',
+  bus:'https://japanbusonline.com/zh-tw'
+};
+
+const DAYS = [
+ {d:'1/22', w:'五', area:'香川縣・高松市', title:'抵達高松，琴電小旅行', art:1, items:[
+  {t:'07:00–10:20', tag:'plane', title:'桃園 → 高松機場', note:'華航｜桃園機場第二航廈'},
+  {t:'12:10 抵達', tag:'bus', title:'高松機場 → 高松車站', cost:'¥1,300', dur:'約1小時', note:'機場巴士，可刷 IC 卡'},
+  {tag:'bus', title:'到飯店放行李', sub:'亀井町 Stay301', cost:'¥210', dur:'約15分', note:'高松站 → 南新町（琴電巴士 川島線）'},
+  {tag:'train', title:'呆呆獸公園', must:true, cost:'¥640', dur:'約35分', note:'瓦町 → 綾川（琴平電氣鐵道 琴平線）', map:'綾川 ヤドン公園'},
+  {tag:'train', title:'高松市區逛街', sub:'高松 ORNE、Ace one', cost:'¥640', note:'綾川 → 高松築港（琴平線）'},
+  {tag:'food', title:'晚餐', note:'還沒決定'}
+ ]},
+ {d:'1/23', w:'六', area:'岡山縣・倉敷市', title:'倉敷一日遊', art:2, items:[
+  {t:'08:30 出門', tag:'train', title:'高松 → 倉敷', cost:'¥2,890', dur:'約2小時', note:'回程也要約2小時，最晚 22:00 前搭車'},
+  {tag:'walk', title:'倉敷美觀地區', must:true, map:'倉敷美観地区'},
+  {tag:'walk', title:'Ario 商場、Outlet', note:'Ario 10:00–21:00｜Outlet 10:00–20:00', links:[{u:L.mitsui, l:'Outlet 樓層圖'}], map:'アリオ倉敷'},
+  {tag:'walk', title:'晚上點燈的倉敷', note:'可以看看夜晚點燈的倉敷地區'}
+ ]},
+ {d:'1/24', w:'日', area:'香川縣・小豆島', title:'小豆島兜風一日遊', art:3, items:[
+  {tag:'train', title:'前往高松築港', cost:'¥230', dur:'約15分', note:'瓦町 → 高松築港'},
+  {t:'09:10–09:45', tag:'boat', title:'高松 → 土庄 快艇', cost:'¥2,660（來回）', links:[{u:L.ship, l:'小豆島船班'}]},
+  {t:'10:00–18:00', tag:'car', title:'租車環島', cost:'¥7,920／2人', note:'自土庄港步行約 3–5 分鐘', links:[{u:L.orix, l:'ORIX 租車'}]},
+  {tag:'car', title:'小豆島橄欖公園', map:'小豆島オリーブ公園'},
+  {tag:'car', title:'醬之鄉（丸金醬油紀念館）', map:'マルキン醤油記念館'},
+  {tag:'car', title:'寒霞溪', must:true, map:'寒霞渓'},
+  {tag:'car', title:'天使之路', must:true, note:'著名的連島沙洲，每天只在退潮前後約 3 小時浮現', links:[{u:L.angel, l:'天使之路潮汐表'}], map:'エンジェルロード 小豆島'},
+  {t:'17:50–18:25', tag:'boat', title:'土庄 → 高松 快艇'},
+  {tag:'food', title:'晚餐', note:'還沒決定'}
+ ]},
+ {d:'1/25', w:'一', area:'香川縣 → 愛媛縣', title:'前進松山，看海的車站', art:4, items:[
+  {t:'08:30 出發', tag:'train', title:'高松 → 松山', cost:'¥6,890', dur:'約2.5小時', note:'JR 予讚線特急'},
+  {tag:'walk', title:'到飯店放行李', sub:'Arusa-Matsuyama Station', note:'從車站走約 5 分鐘'},
+  {tag:'food', title:'午餐', note:'還沒決定'},
+  {tag:'walk', title:'松山城纜車', must:true, note:'看起來可以走路過去，約 20 分鐘', map:'松山城ロープウェイ'},
+  {tag:'walk', title:'松山大街道', map:'大街道 松山'},
+  {tag:'train', title:'下灘站', must:true, cost:'¥630', dur:'約1小時', note:'JR 予讚線（松山 → 內子方向）', links:[{u:L.shimonada, l:'時刻表'}], map:'下灘駅'},
+  {tag:'food', title:'晚餐', note:'松山車站周邊晃晃，看看有什麼'}
+ ]},
+ {d:'1/26', w:'二', area:'愛媛縣・松山市', title:'道後溫泉慢慢泡', art:5, items:[
+  {tag:'food', title:'早午餐', note:'還沒決定'},
+  {tag:'train', title:'少爺機關鐘、少爺列車', dur:'約半小時', note:'大手町駅前 → 道後溫泉站', map:'坊っちゃんカラクリ時計'},
+  {tag:'walk', title:'道後商店街、道後溫泉', must:true, note:'傍晚去到晚上比較適合', map:'道後温泉本館'},
+  {tag:'food', title:'晚餐', note:'還沒決定'}
+ ]},
+ {d:'1/27', w:'三', area:'愛媛縣 → 高知縣', title:'搭巴士到高知', art:6, items:[
+  {tag:'bus', title:'松山 → 高知', cost:'約¥2,000–4,000', dur:'約2.5小時', note:'松山市站 → 高知站巴士總站｜12/27 開放預訂', links:[{u:L.bus, l:'預訂巴士'}]},
+  {tag:'walk', title:'到飯店放行李', sub:'高知凱富飯店', note:'走過去約 5 分鐘'},
+  {tag:'walk', title:'仁井田神社', note:'開放時間 8:30–17:00', map:'仁井田神社 高知'},
+  {tag:'food', title:'弘人市場', must:true, note:'營業時間 10:00–23:00', map:'ひろめ市場'}
+ ]},
+ {d:'1/28', w:'四', area:'高知 → 高松', title:'回家囉', art:7, items:[
+  {tag:'food', title:'在飯店好好吃早餐', note:'退房時間 10:00 前'},
+  {tag:'bus', title:'高知 → 高松', cost:'¥3,100–3,900', dur:'約2小時', note:'高速巴士「黑潮特快號」｜12/28 開放預訂', links:[{u:L.bus, l:'預訂巴士'}]},
+  {t:'12:00 左右', tag:'food', title:'高松吃午餐'},
+  {t:'15:27', tag:'bus', title:'機場巴士（邱）', note:'高松車站 → 高松機場'},
+  {t:'18:55–21:05', tag:'plane', title:'邱：高松機場 → 桃園'},
+  {tag:'train', title:'王：高松車站 → 岡山車站'}
+ ]}
+];
+
+const STAYS = [
+  {n:3, area:'香川・高松', name:'亀井町 Stay301', date:'1/22（五）– 1/25（一）', note:'最近的車站：南新町（琴電巴士 川島線）', bg:'var(--yellow-l)', map:'高松 亀井町 Stay301'},
+  {n:2, area:'愛媛・松山', name:'Arusa-Matsuyama Station', date:'1/25（一）– 1/27（三）', note:'從松山車站走約 5 分鐘', bg:'var(--blue-l)', map:'Arusa Matsuyama Station'},
+  {n:1, area:'高知', name:'高知凱富飯店', date:'1/27（三）– 1/28（四）', note:'從高知站巴士總站走約 5 分鐘｜退房 10:00 前', bg:'var(--green-l)', map:'高知 凱富飯店'}
+];
+
+const LISTS = {
+  todo:[
+    {g:'預訂', items:['預約小豆島租車（ORIX 土庄港）','12/27 預訂松山 → 高知巴士','12/28 預訂高知 → 高松「黑潮特快號」','確認高松 → 松山特急班次']},
+    {g:'查資料', items:['查 1/24 天使之路退潮時間','查下灘站去回程班次','決定每天的晚餐']}
+  ],
+  prep:[
+    {g:'證件與手續', items:['護照效期 6 個月以上','填好 Visit Japan Web','機票、住宿訂單截圖存手機','買旅平險']},
+    {g:'錢與網路', items:['換日幣','信用卡開通海外刷卡','準備 IC 卡（ICOCA 等）','網卡／eSIM']},
+    {g:'其他', items:['下載離線地圖','把行程分享給家人','前一天確認航班時間']}
+  ],
+  pack:[
+    {g:'隨身', items:['護照','錢包、日幣、信用卡','手機、充電線','行動電源（放隨身行李）','IC 卡']},
+    {g:'衣物（一月偏冷）', items:['保暖外套','發熱衣','圍巾、手套、毛帽','好走的鞋','換洗衣物 7 天份','睡衣']},
+    {g:'生活用品', items:['盥洗用品','保養品','常備藥','溫泉用小毛巾','折疊傘','購物袋']}
+  ]
+};
+
+/* ========= 插圖 ========= */
+const I = 'class="ink"';
+const ART = {
+ 1:`<rect x="0" y="62" width="140" height="28" fill="#B9DAA5"/><path d="M0 62 H140" ${I}/>
+    <g class="fly"><g transform="translate(78 10)"><path d="M0 6 h26 q6 0 6 3 q0 3 -6 3 h-26 l-5 -6 z" fill="#fff" ${I}/><path d="M10 6 l-4 -8 h5 l8 8 z M12 12 l-3 7 h5 l6 -7z" fill="#F2A497" ${I}/></g></g>
+    <g class="wave"><rect x="18" y="38" width="66" height="22" rx="6" fill="#F6D27A" ${I}/>
+    <rect x="26" y="43" width="12" height="9" rx="2" fill="#fff" ${I} stroke-width="2.5"/><rect x="44" y="43" width="12" height="9" rx="2" fill="#fff" ${I} stroke-width="2.5"/><rect x="62" y="43" width="12" height="9" rx="2" fill="#fff" ${I} stroke-width="2.5"/>
+    <circle cx="32" cy="62" r="4" fill="#fff" ${I}/><circle cx="70" cy="62" r="4" fill="#fff" ${I}/></g>
+    <path d="M0 70 H140" ${I} stroke-dasharray="6 6"/>`,
+ 2:`<rect x="0" y="66" width="140" height="24" fill="#A8D3E6"/><path d="M0 66 H140" ${I}/>
+    <rect x="58" y="30" width="58" height="36" fill="#fff" ${I}/><path d="M52 32 L87 16 L122 32 Z" fill="#3E3A39" ${I}/>
+    <g stroke="#3E3A39" stroke-width="2"><path d="M60 48 H114 M60 56 H114 M70 40 V66 M84 40 V66 M98 40 V66"/></g>
+    <line x1="28" y1="66" x2="28" y2="22" ${I}/>
+    <g class="sway"><path d="M28 22 q-14 10 -16 34 M28 22 q-4 16 -6 34 M28 22 q6 14 4 34 M28 22 q16 10 16 30" fill="none" stroke="#B9DAA5" stroke-width="4" stroke-linecap="round"/></g>
+    <g class="bob"><path d="M66 74 h44 l-6 8 h-32 z" fill="#F2A497" ${I}/></g>`,
+ 3:`<rect x="0" y="52" width="140" height="38" fill="#A8D3E6"/><path d="M0 52 H140" ${I}/>
+    <path d="M4 52 q16 -24 36 -14 q10 -10 22 2 q6 6 8 12 z" fill="#B9DAA5" ${I}/>
+    <path d="M96 52 q10 -18 24 -12 q12 2 16 12 z" fill="#B9DAA5" ${I}/>
+    <path d="M66 52 q14 6 32 0" fill="#F6D27A" ${I}/>
+    <g class="beat"><path d="M82 30 c-4 -6 -12 -2 -8 4 l8 7 l8 -7 c4 -6 -4 -10 -8 -4 z" fill="#F2A497" ${I} stroke-width="2.5"/></g>
+    <g class="bob"><path d="M20 70 h30 l-5 8 h-22 z" fill="#fff" ${I}/><rect x="26" y="62" width="14" height="8" rx="2" fill="#F2A497" ${I} stroke-width="2.5"/></g>`,
+ 4:`<path d="M0 90 V64 q40 -30 90 -16 q30 8 50 18 V90 z" fill="#B9DAA5" ${I}/>
+    <rect x="64" y="34" width="34" height="18" fill="#fff" ${I}/><path d="M58 36 h46 l-8 -8 h-30 z" fill="#3E3A39" ${I}/>
+    <rect x="72" y="16" width="18" height="12" fill="#fff" ${I}/><path d="M67 18 h28 l-6 -8 h-16 z" fill="#3E3A39" ${I}/>
+    <rect x="60" y="52" width="42" height="8" fill="#F6D27A" ${I} stroke-width="2.5"/>
+    <path d="M4 84 L60 46" ${I}/>
+    <g class="gond"><line x1="14" y1="76" x2="14" y2="82" ${I} stroke-width="2"/><rect x="6" y="80" width="16" height="10" rx="3" fill="#F2A497" ${I} stroke-width="2.5"/></g>`,
+ 5:`<rect x="0" y="70" width="140" height="20" fill="#FCF0CC"/><path d="M0 70 H140" ${I}/>
+    <rect x="30" y="40" width="62" height="30" fill="#fff" ${I}/><path d="M22 42 h78 l-12 -12 h-54 z" fill="#F2A497" ${I}/>
+    <rect x="44" y="20" width="34" height="10" fill="#fff" ${I}/><path d="M38 22 h46 l-8 -9 h-30 z" fill="#F2A497" ${I}/>
+    <path d="M55 70 v-16 h12 v16" fill="#A8D3E6" ${I}/>
+    <path class="steam" d="M108 44 q-4 -6 0 -12 q4 -6 0 -12" fill="none" ${I}/>
+    <path class="steam d2" d="M118 46 q-4 -6 0 -12 q4 -6 0 -12" fill="none" ${I}/>
+    <path class="steam d3" d="M14 46 q-4 -6 0 -12 q4 -6 0 -12" fill="none" ${I}/>`,
+ 6:`<rect x="0" y="66" width="140" height="24" fill="#A8D3E6"/><path d="M0 66 H140" ${I}/>
+    <line x1="112" y1="66" x2="114" y2="30" ${I}/>
+    <g class="sway"><path d="M114 30 q-14 -4 -20 8 M114 30 q-6 -12 -18 -10 M114 30 q8 -12 20 -8 M114 30 q14 2 18 12" fill="none" stroke="#B9DAA5" stroke-width="5" stroke-linecap="round"/></g>
+    <g class="wave"><rect x="10" y="34" width="80" height="28" rx="8" fill="#F6D27A" ${I}/>
+    <rect x="18" y="40" width="14" height="10" rx="2" fill="#fff" ${I} stroke-width="2.5"/><rect x="38" y="40" width="14" height="10" rx="2" fill="#fff" ${I} stroke-width="2.5"/><rect x="58" y="40" width="14" height="10" rx="2" fill="#fff" ${I} stroke-width="2.5"/>
+    <rect x="76" y="40" width="10" height="16" rx="2" fill="#A8D3E6" ${I} stroke-width="2.5"/>
+    <circle cx="28" cy="64" r="5" fill="#fff" ${I}/><circle cx="72" cy="64" r="5" fill="#fff" ${I}/></g>`,
+ 7:`<rect x="0" y="70" width="140" height="20" fill="#B9DAA5"/><path d="M0 70 H140" ${I}/>
+    <path d="M14 60 q50 -50 110 -40" fill="none" ${I} stroke-dasharray="4 7"/>
+    <g class="fly"><g transform="translate(86 12) rotate(-8)"><path d="M0 6 h28 q6 0 6 3 q0 3 -6 3 h-28 l-5 -6 z" fill="#fff" ${I}/><path d="M11 6 l-4 -8 h5 l8 8 z M13 12 l-3 7 h5 l6 -7z" fill="#A8D3E6" ${I}/></g></g>
+    <g class="beat"><path d="M30 44 c-5 -8 -16 -3 -11 5 l11 10 l11 -10 c5 -8 -6 -13 -11 -5 z" fill="#F2A497" ${I}/></g>`
+};
+
+/* ========= 工具 ========= */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mapUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ========= 倒數 ========= */
+function tick(){
+  const now = new Date(), msg = document.getElementById('count-msg');
+  let diff = DEPART - now;
+  if (diff <= 0){
+    msg.textContent = now < RETURN ? '旅途進行中，玩得開心！' : '平安回家，下次見！';
+    diff = 0;
+  }
+  const d = Math.floor(diff/864e5), h = Math.floor(diff%864e5/36e5), m = Math.floor(diff%36e5/6e4);
+  document.getElementById('cd-d').textContent = d;
+  document.getElementById('cd-h').textContent = h;
+  document.getElementById('cd-m').textContent = m;
+}
+tick(); setInterval(tick, 30000);
+
+/* ========= 每日行程 ========= */
+const tabs = document.getElementById('tabs'), dayBox = document.getElementById('day');
+DAYS.forEach((day, i) => {
+  const b = document.createElement('button');
+  b.className = 'tab'; b.setAttribute('role','tab');
+  b.innerHTML = `<small>Day ${i+1}</small><b>${day.d}</b><small>（${day.w}）</small>`;
+  b.onclick = () => showDay(i, true);
+  tabs.appendChild(b);
+});
+function itemHTML(it){
+  const tg = TAGS[it.tag];
+  const meta = [it.cost && `💴 ${esc(it.cost)}`, it.dur && `⏱ ${esc(it.dur)}`].filter(Boolean);
+  const links = (it.links||[]).map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.l)} ↗</a>`);
+  if (it.map) links.push(`<a class="map" href="${mapUrl(it.map)}" target="_blank" rel="noopener">地圖 ↗</a>`);
+  return `<li class="${it.must?'must':''}"><div class="item">
+    <div class="top">${it.t?`<span class="time">${esc(it.t)}</span>`:''}
+      <span class="tag" style="background:${tg.c}">${tg.t}</span>
+      ${it.must?'<span class="must-badge">必去</span>':''}</div>
+    <h4>${esc(it.title)}</h4>${it.sub?`<p class="s">${esc(it.sub)}</p>`:''}
+    ${meta.length?`<div class="meta">${meta.map(m=>`<span>${m}</span>`).join('')}</div>`:''}
+    ${it.note?`<p class="note">${esc(it.note)}</p>`:''}
+    ${links.length?`<div class="links">${links.join('')}</div>`:''}
+  </div></li>`;
+}
+function showDay(i, animate){
+  [...tabs.children].forEach((b,j) => { b.classList.toggle('on', j===i); b.setAttribute('aria-selected', j===i); });
+  const day = DAYS[i];
+  dayBox.innerHTML = `<div class="card">
+    <div class="dayhead"><svg viewBox="0 0 140 90" aria-hidden="true">${ART[day.art]}</svg>
+      <div><p>Day ${i+1}｜${day.d}（${day.w}）</p><h3>${esc(day.title)}</h3><p>📍 ${esc(day.area)}</p></div></div>
+    <ul class="tl">${day.items.map(itemHTML).join('')}</ul></div>`;
+  if (animate && !reduce.matches){
+    const c = dayBox.firstElementChild; c.classList.add('bounce');
+  }
+  tabs.children[i].scrollIntoView({block:'nearest', inline:'center', behavior: reduce.matches ? 'auto' : 'smooth'});
+  store.set('trip-day', i);
+}
+(function(){
+  // 旅途中自動跳到當天
+  const now = new Date(), start = new Date('2027-01-22T00:00:00+08:00');
+  let i = Math.floor((now - start)/864e5);
+  if (i < 0 || i >= DAYS.length) i = store.get('trip-day', 0);
+  showDay(Math.min(Math.max(i,0), DAYS.length-1), false);
+})();
+
+/* ========= 住宿 ========= */
+document.getElementById('stays').innerHTML = STAYS.map(s => `
+  <div class="card stay">
+    <div class="nights" style="background:${s.bg}"><b>${s.n}</b><small>晚</small></div>
+    <div><p>${esc(s.area)}｜${esc(s.date)}</p><h4>${esc(s.name)}</h4><p>${esc(s.note)}</p>
+    <a href="${mapUrl(s.map)}" target="_blank" rel="noopener">地圖 ↗</a></div>
+  </div>`).join('');
+
+/* ========= 清單（可打勾、可新增） ========= */
+document.querySelectorAll('[data-list]').forEach(box => {
+  const key = box.dataset.list;
+  const checked = store.get('trip-chk-'+key, {});
+  let custom = store.get('trip-add-'+key, []);
+  function render(){
+    const groups = LISTS[key].map(g => ({g:g.g, items:g.items.map(t => ({t, id:t}))}));
+    if (custom.length) groups.push({g:'自己加的', items:custom.map(t => ({t, id:'+'+t, custom:true}))});
+    const all = groups.flatMap(g => g.items), done = all.filter(x => checked[x.id]).length;
+    box.innerHTML = `<div class="progress"><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div><span>${done}/${all.length}</span></div>`
+      + groups.map(g => `<span class="grp">${esc(g.g)}</span><ul class="list">${g.items.map(x => `
+        <li><label><input type="checkbox" data-id="${esc(x.id)}" ${checked[x.id]?'checked':''}><span>${esc(x.t)}</span></label>
+        ${x.custom?`<button class="del" data-del="${esc(x.t)}" aria-label="刪除">×</button>`:''}</li>`).join('')}</ul>`).join('')
+      + `<form class="add"><input placeholder="新增項目…" aria-label="新增項目"><button>加入</button></form>`;
+  }
+  box.addEventListener('change', e => {
+    if (e.target.dataset.id === undefined) return;
+    checked[e.target.dataset.id] = e.target.checked; store.set('trip-chk-'+key, checked); render();
+  });
+  box.addEventListener('click', e => {
+    const t = e.target.dataset.del; if (t === undefined) return;
+    custom = custom.filter(x => x !== t); delete checked['+'+t];
+    store.set('trip-add-'+key, custom); store.set('trip-chk-'+key, checked); render();
+  });
+  box.addEventListener('submit', e => {
+    e.preventDefault(); const v = e.target.querySelector('input').value.trim();
+    if (v && !custom.includes(v)){ custom.push(v); store.set('trip-add-'+key, custom); }
+    render(); box.querySelector('.add input').focus();
+  });
+  render();
+});
+
+/* ========= 選單高亮 ========= */
+const links = [...document.querySelectorAll('.nav a')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting){
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#'+e.target.id));
+    const on = links.find(a => a.classList.contains('on'));
+    on && on.scrollIntoView({block:'nearest', inline:'center', behavior: reduce.matches ? 'auto' : 'smooth'});
+  }
+}), {rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('main section').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
